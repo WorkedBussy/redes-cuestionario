@@ -1,0 +1,292 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Cuestionario de redes</title>
+<meta name="claude:search" content="Cuestionario de opción múltiple de redes de computadoras al estilo Moodle. Se responden preguntas con diagramas de topologías, se ve la calificación y la revisión, y se puede reintentar en otro orden. Simulador de lección o examen de redes.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* layout: barra superior, pregunta a la izquierda, navegación del cuestionario a la derecha */
+:root{--bg:#f5f7f9;--card:#fff;--fg:#1d2125;--mut:#5c6670;--line:#d5dbe1;--blue:#0f6cbf;--blue-d:#0a4f8c;--on-blue:#fff;--q:#e7f3f5;--q-line:#c6e2e7;--q-fg:#10333a;--flag:#c9302c;--ok:#1e6b34;--ok-bg:#dff0d8;--bad:#9b2226;--bad-bg:#f8dcdc;--note:#fcefd4;--note-fg:#5d4200;--dev:#1b6f95;--dev-fg:#fff;--f:"Open Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181c;--card:#1d2329;--fg:#e8ecef;--mut:#a3adb7;--line:#353e47;--blue:#62b0f0;--blue-d:#8cc6f5;--on-blue:#0b1a27;--q:#1b3037;--q-line:#2c4b54;--q-fg:#d7eef3;--flag:#ff7b72;--ok:#9be0ab;--ok-bg:#1d3a27;--bad:#ffb1b1;--bad-bg:#472326;--note:#3b3018;--note-fg:#f4dc9c;--dev:#3f9bc4;--dev-fg:#07151d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14181c;--card:#1d2329;--fg:#e8ecef;--mut:#a3adb7;--line:#353e47;--blue:#62b0f0;--blue-d:#8cc6f5;--on-blue:#0b1a27;--q:#1b3037;--q-line:#2c4b54;--q-fg:#d7eef3;--flag:#ff7b72;--ok:#9be0ab;--ok-bg:#1d3a27;--bad:#ffb1b1;--bad-bg:#472326;--note:#3b3018;--note-fg:#f4dc9c;--dev:#3f9bc4;--dev-fg:#07151d;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--f)}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header .wrap{padding-block:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header b{color:var(--blue)}header span{color:var(--mut)}
+main.wrap{padding-block:24px 48px}
+h1{font-size:1.7rem;margin:0 0 6px;text-wrap:balance}
+h2{font-size:1.25rem;margin:0 0 12px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:24px}
+.start{max-width:640px;margin:0 auto;text-align:center}
+.start p{color:var(--mut)}
+.modes{border:0;padding:0;margin:20px 0;display:grid;gap:8px;text-align:left}
+.modes legend{font-weight:700;margin-bottom:8px}
+.modes label,.opt{display:flex;gap:10px;align-items:flex-start;cursor:pointer;padding:8px 10px;border-radius:5px}
+.modes label{border:1px solid var(--line)}
+.modes label:hover,.opts.live .opt:hover{background:var(--bg)}
+input{accent-color:var(--blue);margin:4px 0 0;width:16px;height:16px;flex:none}
+button{font:600 .95rem var(--f);border:1px solid var(--blue);background:var(--blue);color:var(--on-blue);padding:9px 18px;border-radius:5px;cursor:pointer}
+button:hover{background:var(--blue-d)}
+button.sec{background:transparent;color:var(--blue)}
+button.sec:hover{background:var(--q)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:20px;align-items:start}
+.que{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;margin-bottom:20px}
+.info{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px;font-size:.8rem;color:var(--mut)}
+.info .num{font-size:.95rem;color:var(--fg)}.info .num b{font-size:1.4rem}
+.flag{background:none;border:0;padding:6px 0 0;color:var(--mut);font-size:.8rem;text-align:left}
+.flag:hover{background:none;color:var(--flag)}.flag.on{color:var(--flag)}
+.box{background:var(--q);border:1px solid var(--q-line);color:var(--q-fg);border-radius:6px;padding:18px}
+.box p{margin:0 0 12px}
+.opts{border:0;padding:0;margin:0}
+.opts legend{font-size:.85rem;margin-bottom:4px;padding:0}
+.opt.ok{background:var(--ok-bg);color:var(--ok)}.opt.bad{background:var(--bad-bg);color:var(--bad)}
+.opt span{min-width:0;overflow-wrap:anywhere}
+.mark{margin-left:auto;font-weight:700;white-space:nowrap;padding-left:8px}
+.fb{background:var(--note);color:var(--note-fg);border-radius:6px;padding:12px 16px;margin-top:10px}
+.fig{background:var(--card);border:1px solid var(--q-line);border-radius:5px;margin:0 0 14px;padding:8px;overflow-x:auto}
+.fig svg{display:block;width:100%;max-width:520px;min-width:300px;margin:0 auto;height:auto}
+.fig text{fill:var(--fg);font:600 12px var(--f)}
+.fig .l{stroke:var(--mut);stroke-width:2;fill:none}
+.fig .s{stroke:var(--flag);stroke-width:2;fill:none;stroke-dasharray:7 3}
+.fig .d{fill:var(--dev);stroke:none}
+.fig .w{stroke:var(--dev-fg);stroke-width:2;fill:none}
+.fig .c{fill:var(--q);stroke:var(--dev);stroke-width:2}
+.pager{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pager button:only-child{margin-left:auto}
+nav{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px)}
+nav h3{margin:0 0 10px;font-size:.95rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:5px;max-height:45vh;overflow:auto;padding:2px}
+.grid button{padding:0;height:44px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:4px;font-size:.8rem;position:relative}
+.grid button:hover{background:var(--q)}
+.grid .done{box-shadow:inset 0 -16px 0 var(--mut);color:var(--fg)}
+.grid .cur{border:2px solid var(--fg)}
+.grid .fl::after{content:"";position:absolute;top:0;right:0;border-top:11px solid var(--flag);border-left:11px solid transparent}
+.grid .ok{background:var(--ok-bg);color:var(--ok)}.grid .bad{background:var(--bad-bg);color:var(--bad)}
+.side{margin-top:12px;font-size:.85rem;color:var(--mut)}
+.side button{background:none;border:0;color:var(--blue);padding:4px 0;text-decoration:underline}
+table{width:100%;border-collapse:collapse;margin-bottom:18px}
+td,th{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{width:45%;font-weight:600}
+.tw{overflow-x:auto}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.center{justify-content:center}
+.warn{background:var(--note);color:var(--note-fg);padding:12px 16px;border-radius:6px;margin:14px 0}
+@media (max-width:820px){.layout{grid-template-columns:minmax(0,1fr)}nav{position:static}.que{grid-template-columns:minmax(0,1fr);gap:8px}.info{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.flag{padding:0}}
+</style>
+<header><div class="wrap"><b>Aula virtual</b><span>Redes de Computadoras · Cuestionario de práctica</span></div></header>
+<main class="wrap" id="app"></main>
+<script>
+// Q(tema, pregunta, correctas, incorrectas, explicación, figura, esAporte)
+const B=[];
+const Q=(t,q,r,w,e,f,a)=>B.push({t,q,r:[].concat(r),w,e,f,a});
+const C2="Capa 2 y MAC", ET="Ethernet y cableado", SW="Diseño y switching", VL="VLAN, VTP e Inter-VLAN", IP="IPv4 y RIPv1", WAN="WAN", ACL="ACL";
+
+/* Aporte 2 */
+Q(VL,"Un usuario de la VLAN 10 necesita comunicarse con un servidor de la VLAN 20. ¿Qué dispositivo se requiere?","Router",["Hub","Puente transparente","Repetidor"],"Cada VLAN es un dominio de broadcast separado; se necesita un router o un switch multicapa.","vlan2",1);
+Q(VL,"¿Qué es el número de revisión de VTP?","Un número de 32 bits que indica el nivel de revisión del paquete VTP",["Un número de 16 bits que identifica la VLAN nativa","La cantidad de switches que hay en el dominio VTP","La versión del IOS instalado en el switch servidor"],"VTP usa un contador de 32 bits para saber qué actualización es la más reciente.",null,1);
+Q(SW,"¿Cuáles son características de los switches de la capa de núcleo?",["Soporte de capa 3","Tasas de envío muy altas","Componentes redundantes"],["Alimentación PoE para teléfonos IP","Port security en puertos de usuario"],"PoE y los puertos para usuarios corresponden a la capa de acceso.",null,1);
+Q(SW,"¿Cuáles son métodos de envío de un switch?",["Método de corte (cut-through)","Almacenamiento y envío (store-and-forward)"],["Paso de testigo (token passing)","CSMA/CD","Sumarización"],"Los dos métodos de conmutación son store-and-forward y cut-through.",null,1);
+Q(VL,"Según la topología, ¿qué pasos permiten configurar router-on-a-stick?","Crear las VLAN en el switch y configurar en el router subinterfaces que coincidan con esas VLAN",["Conectar un cable físico del router por cada VLAN","Configurar el puerto hacia el router como puerto de acceso de la VLAN 1","Crear las VLAN solo en el router y activar VTP en él"],"En el switch se crean VLAN y troncal; en el router, subinterfaces con encapsulation dot1q.","roas",1);
+Q(VL,"Se deben conectar 4 VLAN usando el mínimo de interfaces físicas del router. ¿Qué se debe hacer?","Implementar router-on-a-stick",["Usar una interfaz física por cada VLAN","Conectar un hub entre el switch y el router","Configurar RIPv1 en el switch de acceso"],"Una sola interfaz en troncal con subinterfaces enruta varias VLAN.",null,1);
+Q(SW,"¿Qué campo lee el switch para reducir la latencia al reenviar con el método de corte?","Dirección MAC de destino",["Dirección MAC de origen","FCS (CRC)","Dirección IP de destino"],"Decide el puerto de salida apenas lee la MAC destino.",null,1);
+Q(SW,"¿Qué capa del modelo jerárquico actúa como troncal de alta velocidad y con redundancia?","Núcleo",["Acceso","Distribución","Enlace de datos"],"El núcleo (core o backbone) ofrece alta velocidad, mínima latencia y redundancia.",null,1);
+Q(VL,"¿Qué información agrega el etiquetado IEEE 802.1Q a la trama?","El identificador de VLAN (VLAN ID)",["La dirección IP de la puerta de enlace","La máscara de subred","El número de saltos hasta el destino"],"El VLAN ID permite saber a qué VLAN pertenece la trama en un troncal.",null,1);
+Q(VL,"¿Cuáles son dos beneficios de las VLAN?",["Menor susceptibilidad a tormentas de broadcast","Mejor seguridad al aislar usuarios y datos sensibles"],["Eliminan la necesidad de un router entre ellas","Aumentan el tamaño del dominio de broadcast","Reemplazan el cableado estructurado"],"Segmentar en dominios de broadcast pequeños reduce tráfico y aísla datos.",null,1);
+
+/* Capa 2 */
+Q(C2,"¿Qué tamaño tiene una dirección MAC?","6 bytes",["4 bytes","8 bytes","16 bytes"],"Una MAC tiene 6 bytes (48 bits).");
+Q(C2,"¿En qué subcapas se divide la capa de enlace de datos?","LLC y MAC",["TCP y UDP","DTE y DCE","CSMA y CD"],"LLC se comunica con las capas superiores; MAC controla el acceso al medio.");
+Q(C2,"¿Qué estándar corresponde a Token Ring?","IEEE 802.5",["IEEE 802.3","IEEE 802.1Q","IEEE 802.16"],"802.3 es Ethernet, 802.1Q es etiquetado VLAN y 802.16 es WiMAX.");
+Q(C2,"Observe la topología. ¿Qué método de acceso al medio utiliza?","Paso de testigo (token passing)",["CSMA/CD","CSMA/CA","Cut-through"],"En el anillo solo transmite quien posee el token.","ring");
+Q(C2,"¿Qué longitud tiene el token de Token Ring?","3 bytes",["6 bytes","53 bytes","64 bytes"],"Delimitador de inicio, control de acceso y delimitador de fin.");
+Q(C2,"En Token Ring, después de que el destino copia la trama, ¿quién la retira del anillo?","El emisor, al completarse la vuelta",["El destino, apenas la copia","El primer nodo que la detecte","Un switch central, siempre"],"El emisor retira la trama y libera un nuevo token.");
+Q(C2,"¿Qué codificación utiliza FDDI?","4B/5B",["Manchester diferencial","Manchester","8B/10B"],"FDDI usa 4B/5B sobre fibra óptica.");
+Q(C2,"En una red FDDI, ¿qué es un nodo DAS?","Un nodo con doble conexión al anillo",["Un nodo con una sola conexión","Un dispositivo que asigna direcciones IP","Un módem que entrega la señal de reloj"],"DAS es doble conexión y SAS es única conexión.");
+Q(C2,"¿Qué función cumple un puente (bridge) frente a un hub?","Filtra por dirección MAC y segmenta el tráfico",["Repite la señal por todos los puertos sin filtrar","Enruta paquetes entre redes IP distintas","Cifra las tramas antes de enviarlas"],"El puente mantiene tablas MAC y reduce colisiones.");
+Q(C2,"Observe la topología. ¿Cuántos dominios de broadcast y de colisión existen?","2 de broadcast y 8 de colisión",["1 de broadcast y 8 de colisión","2 de broadcast y 2 de colisión","8 de broadcast y 2 de colisión"],"Cada interfaz del router separa un broadcast; cada enlace a un puerto de switch es un dominio de colisión (6 PC + 2 enlaces al router).","domains");
+
+/* Ethernet */
+Q(ET,"¿Qué método de acceso al medio usa Ethernet en redes compartidas?","CSMA/CD",["Token passing","Polling","TDM"],"Detecta colisiones y gestiona retransmisiones.");
+Q(ET,"¿Cuál es el tamaño mínimo de una trama Ethernet?","64 bytes",["46 bytes","53 bytes","1500 bytes"],"46 bytes es la carga útil mínima; la trama mínima es de 64 bytes.");
+Q(ET,"En la trama Ethernet II, ¿qué campo indica el protocolo de la capa superior?","Ethertype",["Longitud","Preámbulo","CRC"],"Ethernet II usa Ethertype; IEEE 802.3 usa en esa posición el campo Longitud.");
+Q(ET,"En codificación Manchester, según los apuntes, ¿cómo se representa un 0?","Transición de alto a bajo a mitad del período",["Transición de bajo a alto a mitad del período","Nivel alto durante todo el período","Ausencia de señal"],"El 0 es alto → bajo y el 1 es bajo → alto.");
+Q(ET,"¿Cuál es la distancia máxima de 10Base2 (coaxial delgado)?","185 m",["100 m","500 m","2000 m"],"10Base2: 185 m; 10Base5: 500 m.");
+Q(ET,"¿Qué estándar usa par trenzado con conector RJ-45 a 10 Mbps y 100 m?","10Base-T",["10Base2","10Base5","100Base-FX"],"10Base-T es par trenzado; 10Base2 y 10Base5 son coaxiales.");
+Q(ET,"¿Cuál es el máximo total del cableado horizontal según TIA/EIA-568?","100 m",["90 m","185 m","500 m"],"Por ejemplo, 90 m de cable horizontal más 10 m de patch cords.");
+
+/* Diseño y switching */
+Q(SW,"En el diagrama jerárquico, ¿qué capa está marcada con «?»","Distribución",["Acceso","Núcleo","Física"],"Está entre el núcleo y el acceso: agrega, aísla fallos y aplica políticas.","tiers");
+Q(SW,"¿En qué capa se asignan puertos a VLAN y se aplica port security?","Acceso",["Distribución","Núcleo","WAN"],"El acceso conecta hosts, impresoras, teléfonos IP y puntos de acceso.");
+Q(SW,"¿Qué método de conmutación verifica el FCS antes de reenviar?","Almacenamiento y envío",["Método de corte","Fragment-free","Paso de testigo"],"Recibe la trama completa y descarta las corruptas.");
+Q(SW,"Un switch tiene accesos de 100 Mbps y uplinks de 1000 Mbps. ¿Qué tipo de conmutación es?","Asimétrica",["Simétrica","Semidúplex","Por circuitos"],"Hay puertos de distinta velocidad.");
+Q(SW,"Por defecto, en un switch de capa 2 sin VLAN adicionales, ¿qué es correcto?","Un dominio de colisión por puerto y un solo dominio de broadcast",["Un solo dominio de colisión y varios de broadcast","Un dominio de broadcast por puerto","No existen dominios de broadcast"],"Para dividir el broadcast se crean VLAN.");
+Q(SW,"¿Qué protocolo se recomienda en lugar de Telnet para administrar un switch?","SSH",["FTP","SMTP","VTP"],"SSH cifra la sesión de administración.");
+
+/* VLAN, VTP */
+Q(VL,"¿Qué ocurre con las tramas de la VLAN nativa en un troncal 802.1Q?","Viajan sin etiqueta",["Se descartan","Se etiquetan dos veces","Solo pueden ir hacia el router"],"La VLAN nativa no se etiqueta y debe coincidir en ambos extremos.","trunk");
+Q(VL,"El servidor VTP crea la VLAN 30. Según la topología, ¿qué hacen los otros switches?","El transparente reenvía el anuncio sin aplicarlo y el cliente crea la VLAN 30",["El transparente y el cliente crean la VLAN 30","El transparente bloquea el anuncio y el cliente no recibe nada","Solo el transparente crea la VLAN 30"],"El modo transparente no sincroniza, pero reenvía las publicaciones VTP por sus troncales.","vtp");
+Q(VL,"¿Qué modo VTP NO permite crear, modificar ni eliminar VLAN localmente?","Cliente",["Servidor","Transparente","Troncal"],"El cliente solo sincroniza desde los anuncios.");
+Q(VL,"¿Para qué sirve VTP Pruning?","Evitar enviar broadcast de una VLAN por troncales donde no hay puertos activos de ella",["Borrar las VLAN que no tienen nombre","Cifrar los anuncios VTP","Cambiar la VLAN nativa automáticamente"],"Ahorra ancho de banda en los troncales.");
+Q(VL,"¿Qué comando configura el etiquetado en la subinterfaz del router para la VLAN 10?","encapsulation dot1q 10",["switchport mode trunk 10","vlan 10 tagged","ip access-group 10 in"],"Luego se asigna la IP de puerta de enlace a la subinterfaz.","roas");
+Q(VL,"¿Cuál es una desventaja de router-on-a-stick?","La interfaz física única es un punto único de fallo",["Requiere una interfaz física por VLAN","No permite usar 802.1Q","Solo funciona con dos VLAN"],"Además, enruta más lento que un switch multicapa.");
+
+/* IPv4 y RIP */
+Q(IP,"¿A qué clase pertenece la dirección 172.20.5.1?","Clase B",["Clase A","Clase C","Multicast"],"Clase B: 128.0.0.0 a 191.255.255.255.");
+Q(IP,"¿Cuál es la máscara por defecto de una red de clase C?","255.255.255.0",["255.0.0.0","255.255.0.0","255.255.255.255"],"Clase C usa /24.");
+Q(IP,"¿Cuál de estas es una dirección multicast?","224.0.0.9",["192.168.1.9","127.0.0.1","240.0.0.9"],"Multicast: 224.0.0.0 a 239.255.255.255.");
+Q(IP,"¿Qué superred agrupa de 172.16.0.0/16 a 172.23.0.0/16?","172.16.0.0/13",["172.16.0.0/12","172.16.0.0/14","172.16.0.0/16"],"Ocho redes /16 = 3 bits menos: /13.");
+Q(IP,"¿Qué característica tiene un protocolo classful como RIPv1?","No envía la máscara de subred en sus actualizaciones",["Soporta VLSM","Permite superredes","Envía el prefijo CIDR en cada ruta"],"Por eso no soporta VLSM ni superredes.");
+Q(IP,"En RIPv1, ¿qué métrica indica que una red es inalcanzable?","16",["15","120","255"],"El máximo válido es 15 saltos.");
+Q(IP,"¿Cuál es la distancia administrativa de RIP?","120",["1","90","110"],"RIP tiene AD = 120.");
+Q(IP,"¿Cada cuánto envía RIPv1 sus actualizaciones?","Cada 30 segundos",["Cada 5 segundos","Cada 90 segundos","Solo cuando hay cambios"],"Son actualizaciones periódicas cada 30 s.");
+Q(IP,"Según la topología con RIP, ¿qué métrica tendrá en R1 la ruta hacia 192.168.4.0?","3",["1","2","4"],"Desde R1 se atraviesan R2, R3 y R4: 3 saltos.","hops");
+Q(IP,"Según la topología, ¿qué problema aparece con RIPv1?","La sumarización automática causa fallos en las redes 172.16.0.0 no contiguas",["Se supera el límite de 15 saltos","Las direcciones 10.0.0.0 no se pueden enrutar","RIPv1 no funciona en enlaces entre routers"],"R1 y R3 anuncian 172.16.0.0/16 resumida hacia R2.","discont");
+Q(IP,"¿Qué comando evita enviar actualizaciones RIP por una interfaz?","passive-interface",["shutdown rip","no network","default-information originate"],"Es útil en LAN de usuarios donde no hay routers.");
+Q(IP,"¿Qué comando propaga la ruta por defecto en RIP?","default-information originate",["passive-interface default","redistribute default-gateway","show ip protocols"],"Se usa junto con ip route 0.0.0.0 0.0.0.0.");
+Q(IP,"¿Qué comando muestra temporizadores, versión, redes configuradas y vecinos?","show ip protocols",["show ip route","show vlan brief","show access-lists"],"show ip route muestra la tabla de enrutamiento.");
+
+/* WAN */
+Q(WAN,"Según la topología, ¿qué función cumple el CSU/DSU?","Actúa como DCE y entrega señalización y reloj hacia el proveedor",["Actúa como DTE y origina los datos del cliente","Enruta entre las VLAN de la LAN","Filtra por puertos TCP como una ACL extendida"],"El router es el DTE; el CSU/DSU o módem es el DCE.","wan");
+Q(WAN,"¿Cómo se llama el límite de responsabilidad entre el cliente y el proveedor?","Punto de demarcación",["Bucle local","Oficina Central","CPE"],"El bucle local es la «última milla» hasta la Oficina Central.");
+Q(WAN,"¿Qué velocidad total tiene ISDN BRI (2B+D)?","144 kbps",["64 kbps","128 kbps","2,048 Mbps"],"2 × 64 kbps + 16 kbps = 144 kbps.");
+Q(WAN,"¿Qué tamaño tiene una celda ATM?","53 bytes (5 de encabezado y 48 de datos)",["64 bytes (16 de encabezado y 48 de datos)","48 bytes (sin encabezado)","1500 bytes"],"ATM usa celdas fijas.");
+Q(WAN,"¿Qué tecnología identifica sus circuitos virtuales con DLCI?","Frame Relay",["ATM","ISDN","PPP"],"Frame Relay admite múltiples VC por interfaz.");
+Q(WAN,"¿Cuál es la encapsulación por defecto en las interfaces seriales Cisco?","HDLC (versión propietaria de Cisco)",["PPP","Frame Relay","X.25"],"Cisco usa su propia variante de HDLC.");
+
+/* ACL */
+Q(ACL,"Se usará una ACL estándar para impedir que PC1 llegue al servidor. ¿Dónde se recomienda colocarla?","En R2, lo más cerca posible del destino",["En R1, lo más cerca posible del origen","En la tarjeta de red de PC1","En cualquier router, da exactamente igual"],"La estándar solo mira la IP origen; cerca del origen bloquearía de más.","acl");
+Q(ACL,"Se usará una ACL extendida para bloquear solo HTTP de PC1 al servidor. ¿Dónde se recomienda colocarla?","En R1, lo más cerca posible del origen",["En R2, lo más cerca posible del destino","En el propio servidor","En las líneas VTY de R2"],"La extendida es precisa y evita que el tráfico cruce la red.","acl");
+Q(ACL,"¿Qué hay implícitamente al final de toda ACL?","deny any",["permit any","permit ip any any","log any"],"Si no se permite algo explícitamente, se deniega.");
+Q(ACL,"¿Cuál es la máscara wildcard de una red /20?","0.0.15.255",["255.255.240.0","0.0.31.255","0.0.0.15"],"255.255.255.255 − 255.255.240.0 = 0.0.15.255.");
+Q(ACL,"¿Qué rangos corresponden a las ACL extendidas?",["100 a 199","2000 a 2699"],["1 a 99","1300 a 1999"],"1–99 y 1300–1999 son estándar.");
+Q(ACL,"¿Qué comando aplica una ACL a las líneas VTY?","access-class",["ip access-group","access-list vty","passive-interface"],"En interfaces se usa ip access-group.");
+/* Figuras estilo topología */
+const tx=(x,y,s,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}">${s}</text>`;
+const ln=(a,b,c,d,k='l')=>`<path class="${k}" d="M${a} ${b}L${c} ${d}"/>`;
+const router=(x,y,n)=>`<circle class="d" cx="${x}" cy="${y}" r="21"/><path class="w" d="M${x-13} ${y}h9m-4-4 4 4-4 4M${x+13} ${y}h-9m4-4-4 4 4 4M${x} ${y-3}v-11m-4 4 4-4 4 4M${x} ${y+3}v11m-4-4 4 4 4-4"/>${tx(x,y+36,n)}`;
+const sw=(x,y,n)=>`<rect class="d" x="${x-28}" y="${y-16}" width="56" height="32" rx="4"/><path class="w" d="M${x-17} ${y-6}h30m-5-4 5 4-5 4M${x+17} ${y+6}h-30m5-4-5 4 5 4"/>${tx(x,y+31,n)}`;
+const pc=(x,y,n)=>`<rect class="d" x="${x-16}" y="${y-15}" width="32" height="22" rx="2"/><path class="d" d="M${x-4} ${y+7}h8v5h7v4h-22v-4h7z"/>${n?tx(x,y+30,n):''}`;
+const server=(x,y,n)=>`<rect class="d" x="${x-13}" y="${y-20}" width="26" height="40" rx="3"/><path class="w" d="M${x-8} ${y-11}h16M${x-8} ${y-3}h16M${x-8} ${y+11}h4"/>${tx(x,y+35,n)}`;
+const svg=(h,label,body)=>`<div class="fig"><svg viewBox="0 0 440 ${h}" role="img" aria-label="${label}">${body}</svg></div>`;
+const F={
+ vlan2:()=>svg(150,'PC en VLAN 10 y servidor en VLAN 20 conectados a un switch',ln(70,60,220,60)+ln(220,60,370,60)+pc(70,60,'VLAN 10')+sw(220,60,'SW1')+server(370,60,'VLAN 20')),
+ roas:()=>svg(215,'Router conectado por un troncal a un switch con dos PC',ln(220,40,220,115)+ln(220,115,90,165)+ln(220,115,350,165)+router(220,35,'')+tx(252,40,'R1','start')+tx(230,85,'troncal (G0/0)','start')+sw(220,115,'')+tx(258,120,'S1','start')+pc(90,165,'PC1 · VLAN 10')+pc(350,165,'PC2 · VLAN 20')),
+ ring:()=>svg(230,'Cuatro PC conectadas en anillo con un testigo',`<ellipse class="l" cx="220" cy="105" rx="130" ry="75"/><circle cx="312" cy="52" r="10" style="fill:var(--flag)"/>`+tx(330,45,'token','start')+pc(220,30,'')+pc(350,105,'')+pc(220,180,'')+pc(90,105,'')),
+ domains:()=>{let s=ln(220,40,110,100)+ln(220,40,330,100);[[110,[45,110,175]],[330,[265,330,395]]].forEach(([x,p])=>p.forEach(q=>s+=ln(x,100,q,175)+pc(q,175,'')));return svg(210,'Un router, dos switches y tres PC en cada switch',s+router(220,35,'')+tx(252,40,'R1','start')+sw(110,100,'')+tx(64,104,'S1')+sw(330,100,'')+tx(376,104,'S2'))},
+ tiers:()=>{const L=(a,b,c,d)=>ln(a,b,c,d);return svg(245,'Topología jerárquica de tres capas',L(150,35,110,110)+L(150,35,310,110)+L(290,35,110,110)+L(290,35,310,110)+L(150,35,290,35)+[60,160].map(x=>L(110,110,x,185)).join('')+[260,360].map(x=>L(310,110,x,185)).join('')+router(150,35,'')+router(290,35,'')+tx(20,40,'Núcleo','start')+sw(110,110,'')+sw(310,110,'')+tx(20,115,'?','start')+[60,160,260,360].map(x=>sw(x,185,'')).join('')+tx(220,232,'Capa de acceso'))},
+ trunk:()=>svg(160,'Dos switches unidos por un troncal',ln(120,55,320,55)+ln(120,55,50,110)+ln(320,55,390,110)+tx(220,45,'troncal 802.1Q')+tx(220,75,'VLAN nativa 99')+sw(120,55,'')+tx(120,30,'S1')+sw(320,55,'')+tx(320,30,'S2')+pc(50,110,'VLAN 10')+pc(390,110,'VLAN 10')),
+ vtp:()=>svg(120,'Tres switches en línea: servidor, transparente y cliente VTP',ln(70,45,370,45)+sw(70,45,'')+sw(220,45,'')+sw(370,45,'')+tx(70,82,'Servidor')+tx(220,82,'Transparente')+tx(370,82,'Cliente')+tx(145,35,'troncal')+tx(295,35,'troncal')),
+ hops:()=>svg(120,'Cuatro routers en línea y la red 192.168.4.0 detrás de R4',ln(40,45,340,45)+ln(340,45,420,45)+router(40,45,'R1')+router(140,45,'R2')+router(240,45,'R3')+router(340,45,'R4')+tx(395,100,'192.168.4.0')+ln(420,45,420,85)),
+ discont:()=>svg(150,'Dos subredes de 172.16.0.0 separadas por la red 10.0.0.0',ln(70,50,370,50,'s')+ln(70,50,70,105)+ln(370,50,370,105)+router(70,50,'')+router(220,50,'')+router(370,50,'')+tx(70,20,'R1')+tx(220,20,'R2')+tx(370,20,'R3')+tx(145,40,'10.1.1.0')+tx(295,40,'10.2.2.0')+tx(75,125,'172.16.1.0/24')+tx(365,125,'172.16.2.0/24')),
+ wan:()=>svg(135,'Router, CSU/DSU y red del proveedor',ln(55,55,190,55)+ln(190,55,360,55,'s')+router(55,55,'Router')+`<rect class="d" x="156" y="38" width="68" height="34" rx="4"/>`+tx(190,95,'CSU/DSU')+`<path class="c" d="M322 75c-24 0-24-32 0-32 2-22 34-28 45-10 22-12 46 6 34 22 18 6 8 22-8 20z"/>`+tx(365,62,'ISP')),
+ acl:()=>svg(120,'PC1 conectada a R1, R1 a R2 y R2 al servidor',ln(40,50,400,50)+pc(40,50,'PC1')+router(150,50,'R1')+router(280,50,'R2')+server(400,50,'Servidor'))
+};
+
+/* Motor */
+const app=document.getElementById('app'), L='abcdefgh';
+let S=null, seen=new Set(), lastN=20, lastOrder='';
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const answered=i=>S.items[i].sel.size>0;
+const isOk=it=>it.sel.size===it.q.r.length&&[...it.sel].every(k=>it.opts[k].ok);
+const fmt=n=>n.toFixed(2).replace('.',',');
+
+function pick(n){
+  // primero las que aún no han salido, para recorrer todo el banco
+  const fresh=shuffle(B.filter(q=>!seen.has(q))), old=shuffle(B.filter(q=>seen.has(q)));
+  if(fresh.length<n) seen=new Set();
+  return shuffle(fresh.concat(old).slice(0,n));
+}
+function start(list){
+  let qs=shuffle(list), key=()=>qs.map(q=>B.indexOf(q)).join();
+  for(let i=0;i<5&&qs.length>1&&key()===lastOrder;i++) qs=shuffle(qs);
+  lastOrder=key(); qs.forEach(q=>seen.add(q));
+  S={t0:Date.now(),cur:0,view:'q',confirm:false,items:qs.map(q=>({q,flag:false,sel:new Set(),opts:shuffle(q.r.map(t=>({t,ok:true})).concat(q.w.map(t=>({t,ok:false}))))}))};
+  render(true);
+}
+function home(){
+  S=null;
+  app.innerHTML=`<section class="panel start"><h1>Cuestionario: Redes de Computadoras</h1>
+  <p>${B.length} preguntas de opción múltiple sobre tus apuntes, incluidas las 10 del Aporte 2. En cada intento cambian el orden de las preguntas y de las opciones.</p>
+  <fieldset class="modes"><legend>Elige el tipo de intento</legend>
+  <label><input type="radio" name="m" value="20" checked><span><b>20 preguntas</b> al azar</span></label>
+  <label><input type="radio" name="m" value="30"><span><b>30 preguntas</b> al azar</span></label>
+  <label><input type="radio" name="m" value="all"><span><b>Todas</b> (${B.length})</span></label>
+  <label><input type="radio" name="m" value="ap"><span><b>Solo Aporte 2</b> (10)</span></label></fieldset>
+  <button data-a="start">Empezar cuestionario</button></section>`;
+}
+function question(i,review){
+  const it=S.items[i], q=it.q, multi=q.r.length>1, ok=isOk(it);
+  const state=review?(ok?'Correcta':answered(i)?'Incorrecta':'Sin contestar'):(answered(i)?'Respuesta guardada':'Sin responder aún');
+  return `<div class="que" id="q${i}"><div class="info"><div class="num">Pregunta <b>${i+1}</b></div><div>${state}</div>
+  <div>${review?'Puntúa '+fmt(ok?1:0)+' sobre 1,00':'Puntúa como 1,00'}</div><div>${q.t}${q.a?' · Aporte 2':''}</div>
+  ${review?'':`<button class="flag ${it.flag?'on':''}" data-a="flag" aria-pressed="${it.flag}">⚑ ${it.flag?'Quitar marca':'Marcar pregunta'}</button>`}</div>
+  <div><div class="box">${q.f?F[q.f]():''}<p>${q.q}</p><fieldset class="opts ${review?'':'live'}"><legend>${multi?'Seleccione una o más de una:':'Seleccione una:'}</legend>
+  ${it.opts.map((o,k)=>{const s=it.sel.has(k);const c=review&&s?(o.ok?'ok':'bad'):'';
+    return `<label class="opt ${c}"><input type="${multi?'checkbox':'radio'}" id="o${i}-${k}" name="r${i}" value="${k}" ${s?'checked':''} ${review?'disabled':''}><span>${L[k]}. ${o.t}</span>${c?`<b class="mark">${o.ok?'✓':'✗'}</b>`:''}</label>`}).join('')}
+  </fieldset></div>
+  ${review?`<div class="fb">${q.e}<br><b>${multi?'Las respuestas correctas son':'La respuesta correcta es'}:</b> ${it.opts.map((o,k)=>o.ok?L[k]+'. '+o.t:'').filter(Boolean).join('; ')}</div>`:''}</div></div>`;
+}
+function navBox(review){
+  return `<nav aria-label="Navegación del cuestionario"><h3>Navegación del cuestionario</h3><div class="grid">${S.items.map((it,i)=>{
+    const c=review?(isOk(it)?'ok':'bad'):[answered(i)&&'done',it.flag&&'fl',S.view==='q'&&S.cur===i&&'cur'].filter(Boolean).join(' ');
+    return `<button class="${c}" data-a="go" data-i="${i}" aria-label="Pregunta ${i+1}">${i+1}</button>`}).join('')}</div>
+  <div class="side">${review?'<button data-a="retry">Volver a intentar</button>':'<button data-a="summary">Terminar intento…</button><div>Tiempo: <span id="clock"></span></div>'}</div></nav>`;
+}
+function summary(){
+  const miss=S.items.filter((_,i)=>!answered(i)).length;
+  return `<div class="panel"><h2>Resumen del intento</h2><div class="tw"><table><tr><th>Pregunta</th><td><b>Estado</b></td></tr>
+  ${S.items.map((it,i)=>`<tr><th><button class="sec" data-a="go" data-i="${i}">${i+1}</button>${it.flag?' ⚑':''}</th><td>${answered(i)?'Respuesta guardada':'Sin responder aún'}</td></tr>`).join('')}</table></div>
+  ${S.confirm?`<div class="warn" role="alert">Una vez enviado no podrás cambiar tus respuestas.${miss?` Tienes <b>${miss}</b> sin responder.`:''}<div class="actions" style="margin-top:10px"><button data-a="finish">Enviar todo y terminar</button><button class="sec" data-a="cancel">Cancelar</button></div></div>`
+  :`<div class="actions"><button class="sec" data-a="back">Volver al intento</button><button data-a="ask">Enviar todo y terminar</button></div>`}</div>`;
+}
+function result(){
+  const n=S.items.length, good=S.items.filter(isOk).length, blank=S.items.filter((_,i)=>!answered(i)).length, s=Math.round((S.t1-S.t0)/1000);
+  const byT={};S.items.forEach(it=>{const t=byT[it.q.t]??=[0,0];t[1]++;if(isOk(it))t[0]++});
+  return `<div class="panel" style="margin-bottom:20px"><h2>Respondiste bien ${good} de ${n}</h2><div class="tw"><table>
+  <tr><th>Calificación</th><td><b>${fmt(good/n*10)}</b> de 10,00 (${Math.round(good/n*100)}%)</td></tr>
+  <tr><th>Incorrectas</th><td>${n-good-blank}</td></tr><tr><th>Sin contestar</th><td>${blank}</td></tr>
+  <tr><th>Tiempo empleado</th><td>${Math.floor(s/60)} min ${s%60} s</td></tr>
+  ${Object.entries(byT).map(([t,[g,m]])=>`<tr><th>${t}</th><td>${g} de ${m}</td></tr>`).join('')}</table></div>
+  <div class="actions"><button data-a="retry">Volver a intentar</button>${good<n?'<button class="sec" data-a="wrong">Repasar solo las falladas</button>':''}<button class="sec" data-a="home">Ir al inicio</button></div></div>`;
+}
+function render(top){
+  const review=S.view==='r';
+  const main=review?result()+S.items.map((_,i)=>question(i,true)).join('')+'<div class="actions center"><button data-a="retry">Volver a intentar</button></div>'
+   :S.view==='s'?summary()
+   :question(S.cur)+`<div class="pager">${S.cur?'<button class="sec" data-a="prev">Página anterior</button>':''}<button data-a="next">${S.cur===S.items.length-1?'Terminar intento…':'Siguiente página'}</button></div>`;
+  app.innerHTML=`<div class="layout"><div>${main}</div>${navBox(review)}</div>`;
+  tick(); if(top) scrollTo(0,0);
+}
+function tick(){const c=document.getElementById('clock');if(c&&S){const s=(Date.now()-S.t0)/1000|0;c.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}}
+setInterval(tick,1000);
+app.addEventListener('change',e=>{
+  if(!S||S.view!=='q'||!e.target.id.startsWith('o'))return;
+  const it=S.items[S.cur], id=e.target.id;
+  if(it.q.r.length===1) it.sel.clear();
+  e.target.checked?it.sel.add(+e.target.value):it.sel.delete(+e.target.value);
+  render(); document.getElementById(id).focus({preventScroll:true});
+});
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]'); if(!b)return;
+  const a=b.dataset.a, i=+b.dataset.i;
+  if(a==='start'){const m=app.querySelector('input[name=m]:checked').value;lastN=m;return start(sel(m))}
+  if(a==='retry') return start(sel(lastN));
+  if(a==='wrong') return start(S.items.filter(it=>!isOk(it)).map(it=>it.q));
+  if(a==='home') return home();
+  if(a==='go'){ if(S.view==='r') return document.getElementById('q'+i).scrollIntoView({behavior:'smooth'}); S.view='q';S.cur=i;S.confirm=false }
+  if(a==='next'){ if(S.cur<S.items.length-1)S.cur++; else {S.view='s';S.confirm=false} }
+  if(a==='prev') S.cur--;
+  if(a==='flag'){S.items[S.cur].flag=!S.items[S.cur].flag;return render()}
+  if(a==='summary'){S.view='s';S.confirm=false}
+  if(a==='back') S.view='q';
+  if(a==='ask'){S.confirm=true;render();return app.querySelector('.warn').scrollIntoView({block:'center'})}
+  if(a==='cancel'){S.confirm=false;return render()}
+  if(a==='finish'){S.view='r';S.t1=Date.now()}
+  render(true);
+});
+const sel=m=>m==='all'?B:m==='ap'?B.filter(q=>q.a):pick(+m);
+home();
+</script>
+
+</body></html>
